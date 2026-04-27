@@ -15,9 +15,7 @@
             <div class="col-lg-6 d-none d-lg-flex login-hero">
                 <div class="login-hero-overlay"></div>
                 <div class="login-hero-content text-center text-white px-4">
-                    <div class="login-logo-box mx-auto mb-4">
-                        <i class="bi bi-building"></i>
-                    </div>
+                    <div class="login-logo-box mx-auto mb-4"><img class="login-logo-img" src="{{ asset('images/logo-jatimprivatestay.png') }}" alt="JatimPrivateStay logo"></div>
                     <h1 class="fw-bold mb-3">Bergabung Sekarang</h1>
                     <p class="mb-0 fw-light">Mulai perjalanan Anda bersama JatimPrivateStay</p>
                     <a href="{{ route('home') }}" class="login-back-home login-back-hero"><i class="bi bi-arrow-left"></i>Kembali ke Home</a>
@@ -27,6 +25,9 @@
             <div class="col-lg-6 login-form-wrap d-flex align-items-center justify-content-center p-3 p-md-4">
                 <div class="card border-0 shadow-sm login-card w-100">
                     <div class="card-body p-3 p-md-4">
+                        <a href="{{ route('home') }}" class="login-mobile-back d-lg-none">
+                            <i class="bi bi-arrow-left"></i>Kembali ke Home
+                        </a>
                         <h2 class="fw-bold mb-2">Daftar Akun Customer</h2>
                         <p class="text-secondary login-subtitle mb-3">Buat akun untuk mulai booking properti</p>
 
@@ -97,3 +98,4 @@
     </div>
 </body>
 </html>
+

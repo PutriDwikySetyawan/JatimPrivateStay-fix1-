@@ -1,12 +1,8 @@
-﻿<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cari Properti - JatimPrivateStay</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+@extends('customer.layouts.app')
+
+@section('title', 'Cari Properti - JatimPrivateStay')
+
+@push('styles')
     <style>
         .customer-search-box .customer-search-value {
             width: 100%;
@@ -28,6 +24,19 @@
             position: absolute;
             opacity: 0;
             pointer-events: none;
+        }
+
+        .customer-search-input select {
+            width: 100%;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: #183153;
+        }
+
+        .customer-search-input select {
+            appearance: none;
+            cursor: pointer;
         }
 
         .customer-search-popovers {
@@ -80,198 +89,135 @@
             font-weight: 700;
         }
     </style>
-</head>
-<body class="admin-page">
-    <div class="admin-layout">
-        <aside class="admin-sidebar">
-            <div class="admin-brand-wrap">
-                <div class="admin-brand-icon"><i class="bi bi-building"></i></div>
-                <div>
-                    <div class="admin-brand-title">JatimPrivateStay</div>
-                    <div class="admin-brand-sub">Customer Panel</div>
-                </div>
+@endpush
+
+@section('content')
+    <header class="customer-search-hero">
+        <div>
+            <p class="customer-hero-kicker">Cari Villa &amp; Homestay</p>
+            <h1>Temukan stay terbaik di Jawa Timur</h1>
+            <p class="customer-hero-subtitle">Pilih lokasi, tanggal, dan kebutuhan kamar Anda dalam beberapa klik.</p>
+        </div>
+    </header>
+
+    <form class="customer-search-panel" method="GET" action="{{ route('customer.search') }}">
+        <div class="customer-search-location">
+            <label>Kota</label>
+            <div class="customer-search-input">
+                <i class="bi bi-geo-alt"></i>
+                <select name="city" aria-label="Pilih kota">
+                    <option value="">Semua kota</option>
+                    @foreach ($cities as $city)
+                        <option value="{{ $city }}" {{ $selectedCity === $city ? 'selected' : '' }}>{{ $city }}</option>
+                    @endforeach
+                </select>
             </div>
-            <div class="admin-profile">
-                <div class="admin-profile-avatar">{{ strtoupper(substr(Auth::user()->name ?? 'User', 0, 1)) }}</div>
-                <div>
-                    <p class="admin-profile-name">{{ Auth::user()->name ?? 'Customer' }}</p>
-                    <span class="admin-profile-role">{{ Auth::user()->role ?? 'customer' }}</span>
-                </div>
-            </div>
+        </div>
 
-            <nav class="admin-menu">
-                <a href="{{ route('customer.dashboard') }}" class="admin-menu-item {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}"><i class="bi bi-house-door"></i>Dashboard</a>
-                <a href="{{ route('customer.search') }}" class="admin-menu-item {{ request()->routeIs('customer.search') ? 'active' : '' }}"><i class="bi bi-buildings"></i>Cari Properti</a>
-                <a href="{{ route('customer.booking.history') }}" class="admin-menu-item {{ request()->routeIs('customer.booking.history') ? 'active' : '' }}"><i class="bi bi-journal-text"></i>Booking Saya</a>
-                <a href="{{ route('customer.settings') }}" class="admin-menu-item {{ request()->routeIs('customer.settings') ? 'active' : '' }}"><i class="bi bi-gear"></i>Pengaturan</a>
-            </nav>
-
-            <form method="POST" action="{{ route('logout') }}" class="admin-logout-wrap">
-                @csrf
-                <button type="submit" class="admin-logout-btn"><i class="bi bi-box-arrow-left"></i>Logout</button>
-            </form>
-        </aside>
-
-        <main class="admin-content">
-            <header class="customer-search-hero">
-                <div>
-                    <p class="customer-hero-kicker">Cari Villa &amp; Homestay</p>
-                    <h1>Temukan stay terbaik di Jawa Timur</h1>
-                    <p class="customer-hero-subtitle">Pilih lokasi, tanggal, dan kebutuhan kamar Anda dalam beberapa klik.</p>
-                </div>
-                <button type="button" class="customer-upgrade-btn">
-                    <i class="bi bi-arrow-up-right"></i> Upgrade ke Owner
+        <div class="customer-search-grid">
+            <div class="customer-search-box">
+                <label>Check In</label>
+                <button type="button" class="customer-search-value" id="checkinTrigger">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="checkinText">Pilih tanggal</span>
                 </button>
-            </header>
-
-            <section class="customer-search-panel">
-                <div class="customer-search-location">
-                    <label>Lokasi / Kota / Nama Properti</label>
-                    <div class="customer-search-input">
-                        <i class="bi bi-search"></i>
-                        <input type="text" placeholder="Enter city, villa, atau homestay..." disabled>
-                    </div>
-                </div>
-
-                <div class="customer-search-grid">
-                    <div class="customer-search-box">
-                        <label>Check In</label>
-                        <button type="button" class="customer-search-value" id="checkinTrigger">
-                            <i class="bi bi-calendar3"></i>
-                            <span id="checkinText">Pilih tanggal</span>
-                        </button>
-                        <input type="date" id="checkinInput">
-                    </div>
-                    <div class="customer-search-box">
-                        <label>Check Out</label>
-                        <button type="button" class="customer-search-value" id="checkoutTrigger">
-                            <i class="bi bi-calendar3"></i>
-                            <span id="checkoutText">Pilih tanggal</span>
-                        </button>
-                        <input type="date" id="checkoutInput">
-                    </div>
-                    <div class="customer-search-box">
-                        <label>Rooms &amp; Guests</label>
-                        <button type="button" class="customer-search-value" id="guestsTrigger">
-                            <i class="bi bi-people"></i>
-                            <span id="guestsText">0 Dewasa, 0 Anak, 0 Bayi</span>
-                        </button>
-                    </div>
-                    <button type="button" class="customer-search-btn">
-                        <i class="bi bi-search"></i> Cari
-                    </button>
-                </div>
-            </section>
-
-            <section class="customer-search-popovers">
-                <div class="customer-popover is-hidden" id="guestsPopover">
-                    <div class="guest-row">
-                        <div>
-                            <strong>Dewasa</strong>
-                            <div class="customer-muted">Usia 13+ tahun</div>
-                        </div>
-                        <div class="guest-counter">
-                            <button type="button" data-guest="adult" data-action="minus">-</button>
-                            <span id="adultCount">0</span>
-                            <button type="button" data-guest="adult" data-action="plus">+</button>
-                        </div>
-                    </div>
-                    <div class="guest-row">
-                        <div>
-                            <strong>Anak</strong>
-                            <div class="customer-muted">Usia 2-12 tahun</div>
-                        </div>
-                        <div class="guest-counter">
-                            <button type="button" data-guest="child" data-action="minus">-</button>
-                            <span id="childCount">0</span>
-                            <button type="button" data-guest="child" data-action="plus">+</button>
-                        </div>
-                    </div>
-                    <div class="guest-row">
-                        <div>
-                            <strong>Bayi</strong>
-                            <div class="customer-muted">Di bawah 2 tahun</div>
-                        </div>
-                        <div class="guest-counter">
-                            <button type="button" data-guest="baby" data-action="minus">-</button>
-                            <span id="babyCount">0</span>
-                            <button type="button" data-guest="baby" data-action="plus">+</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <h2 class="customer-section-title">Rekomendasi Properti</h2>
-            <section class="customer-recommend-grid">
-                <div class="customer-empty">Belum ada rekomendasi properti.</div>
-            </section>
-
-            <h2 class="customer-section-title">Hasil Pencarian Properti</h2>
-            <section class="customer-result-list">
-                <div class="customer-empty">Belum ada hasil pencarian.</div>
-            </section>
-
-            <div class="customer-pagination">
-                <span class="customer-muted">Belum ada halaman.</span>
+                <input type="date" id="checkinInput" name="checkin" value="{{ $selectedCheckIn }}">
             </div>
+            <div class="customer-search-box">
+                <label>Check Out</label>
+                <button type="button" class="customer-search-value" id="checkoutTrigger">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="checkoutText">Pilih tanggal</span>
+                </button>
+                <input type="date" id="checkoutInput" name="checkout" value="{{ $selectedCheckOut }}">
+            </div>
+            <div class="customer-search-box">
+                <label>Rooms &amp; Guests</label>
+                <button type="button" class="customer-search-value" id="guestsTrigger">
+                    <i class="bi bi-people"></i>
+                    <span id="guestsText">0 Dewasa, 0 Anak, 0 Bayi</span>
+                </button>
+                <input type="hidden" name="guests" id="guestsValue" value="{{ $selectedGuests }}">
+            </div>
+            <button type="submit" class="customer-search-btn">
+                <i class="bi bi-search"></i> Cari
+            </button>
+        </div>
+    </form>
 
-            <div class="owner-upgrade-modal" id="ownerUpgradeModal" aria-hidden="true">
-                <div class="owner-upgrade-backdrop" data-owner-upgrade-close></div>
-                <div class="owner-upgrade-card" role="dialog" aria-modal="true" aria-labelledby="ownerUpgradeTitle">
-                    <button type="button" class="owner-upgrade-close" aria-label="Tutup" data-owner-upgrade-close>
-                        <i class="bi bi-x"></i>
-                    </button>
-                    <div class="owner-upgrade-badge">
-                        <i class="bi bi-house-heart"></i>
-                    </div>
-                    <div class="owner-upgrade-content">
-                        <h2 id="ownerUpgradeTitle">Jadi Pemilik Properti</h2>
-                        <p>Daftarkan villa atau homestay milikmu dan mulai mendapatkan penghasilan dari wisatawan yang berkunjung ke Jawa Timur.</p>
-                        <ul class="owner-upgrade-list">
-                            <li><i class="bi bi-check2-circle"></i> Kelola properti sendiri</li>
-                            <li><i class="bi bi-check2-circle"></i> Terima pesanan booking</li>
-                            <li><i class="bi bi-check2-circle"></i> Tingkatkan penghasilan</li>
-                        </ul>
-                        <a href="/owner/register" class="owner-upgrade-action">
-                            <i class="bi bi-arrow-up-right"></i> Upgrade ke Owner
-                        </a>
-                    </div>
+    <section class="customer-search-popovers">
+        <div class="customer-popover is-hidden" id="guestsPopover">
+            <div class="guest-row">
+                <div>
+                    <strong>Dewasa</strong>
+                    <div class="customer-muted">Usia 13+ tahun</div>
+                </div>
+                <div class="guest-counter">
+                    <button type="button" data-guest="adult" data-action="minus">-</button>
+                    <span id="adultCount">0</span>
+                    <button type="button" data-guest="adult" data-action="plus">+</button>
                 </div>
             </div>
-        </main>
+            <div class="guest-row">
+                <div>
+                    <strong>Anak</strong>
+                    <div class="customer-muted">Usia 2-12 tahun</div>
+                </div>
+                <div class="guest-counter">
+                    <button type="button" data-guest="child" data-action="minus">-</button>
+                    <span id="childCount">0</span>
+                    <button type="button" data-guest="child" data-action="plus">+</button>
+                </div>
+            </div>
+            <div class="guest-row">
+                <div>
+                    <strong>Bayi</strong>
+                    <div class="customer-muted">Di bawah 2 tahun</div>
+                </div>
+                <div class="guest-counter">
+                    <button type="button" data-guest="baby" data-action="minus">-</button>
+                    <span id="babyCount">0</span>
+                    <button type="button" data-guest="baby" data-action="plus">+</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <h2 class="customer-section-title">Hasil Pencarian Properti</h2>
+    <section class="customer-result-list">
+        @forelse ($properties as $property)
+            @php
+                $coverImage = $property->images->firstWhere('is_cover', true) ?? $property->images->first();
+                $coverUrl = $coverImage ? storage_asset($coverImage->path) : 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=80';
+            @endphp
+            <article class="customer-result-card">
+                <div class="customer-result-thumb" style="background-image: url('{{ $coverUrl }}');"></div>
+                <div class="customer-result-body">
+                    <div>
+                        <h3>{{ $property->name }}</h3>
+                        <p class="customer-muted"><i class="bi bi-geo-alt"></i> {{ $property->city }}, {{ $property->province }}</p>
+                        <p class="customer-muted"><i class="bi bi-house"></i> {{ $property->property_type }}</p>
+                    </div>
+                    <div class="customer-result-actions">
+                        <div class="customer-price">Rp {{ number_format($property->price_per_night ?? 0, 0, ',', '.') }} / malam</div>
+                        <a href="{{ route('customer.property.show', $property) }}" class="customer-detail-btn">Lihat Detail</a>
+                    </div>
+                </div>
+            </article>
+        @empty
+            <div class="customer-empty">Belum ada hasil pencarian.</div>
+        @endforelse
+    </section>
+
+    <div class="customer-pagination">
+        <span class="customer-muted">Belum ada halaman.</span>
     </div>
+@endsection
+
+@push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('ownerUpgradeModal');
-            if (!modal) return;
-
-            const openButtons = document.querySelectorAll('.customer-upgrade-btn');
-            const closeButtons = modal.querySelectorAll('[data-owner-upgrade-close]');
-
-            const openModal = () => {
-                modal.classList.add('is-active');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-            };
-
-            const closeModal = () => {
-                modal.classList.remove('is-active');
-                modal.setAttribute('aria-hidden', 'true');
-                document.body.style.overflow = '';
-            };
-
-            openButtons.forEach((btn) => btn.addEventListener('click', openModal));
-            closeButtons.forEach((btn) => btn.addEventListener('click', closeModal));
-
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && modal.classList.contains('is-active')) {
-                    closeModal();
-                }
-            });
-        });
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
             const checkinInput = document.getElementById('checkinInput');
             const checkoutInput = document.getElementById('checkoutInput');
             const checkinText = document.getElementById('checkinText');
@@ -288,6 +234,14 @@
                 child: document.getElementById('childCount'),
                 baby: document.getElementById('babyCount'),
             };
+
+            if (checkinInput) {
+                checkinInput.min = today;
+            }
+
+            if (checkoutInput) {
+                checkoutInput.min = checkinInput?.value || today;
+            }
 
             const formatDate = (value) => {
                 if (!value) return 'Pilih tanggal';
@@ -331,6 +285,10 @@
                 const child = Number(counters.child.textContent) || 0;
                 const baby = Number(counters.baby.textContent) || 0;
                 guestsText.textContent = `${adult} Dewasa, ${child} Anak, ${baby} Bayi`;
+                const guestsValue = document.getElementById('guestsValue');
+                if (guestsValue) {
+                    guestsValue.value = `${adult},${child},${baby}`;
+                }
             };
 
             guestsTrigger?.addEventListener('click', () => {
@@ -362,11 +320,14 @@
                 if (guestsPopover.contains(target) || guestsTrigger.contains(target)) return;
                 guestsPopover.classList.add('is-hidden');
             });
+
+            const initialGuests = (document.getElementById('guestsValue')?.value || '0,0,0').split(',');
+            counters.adult.textContent = String(Number(initialGuests[0] || 0));
+            counters.child.textContent = String(Number(initialGuests[1] || 0));
+            counters.baby.textContent = String(Number(initialGuests[2] || 0));
+            checkinText.textContent = formatDate(checkinInput?.value || '');
+            checkoutText.textContent = formatDate(checkoutInput?.value || '');
+            updateGuestsText();
         });
     </script>
-</body>
-</html>
-
-
-
-
+@endpush

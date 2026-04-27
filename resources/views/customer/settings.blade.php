@@ -1,174 +1,161 @@
-﻿<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengaturan - JatimPrivateStay</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
-</head>
-<body class="admin-page">
-    <div class="admin-layout">
-        <aside class="admin-sidebar">
-            <div class="admin-brand-wrap">
-                <div class="admin-brand-icon"><i class="bi bi-building"></i></div>
+@extends('customer.layouts.app')
+
+@section('title', 'Customer - Pengaturan | JatimPrivateStay')
+
+@section('content')
+    <header class="customer-settings-hero">
+        <div>
+            <h1>Pengaturan</h1>
+            <p class="customer-settings-subtitle">Kelola profil akun Anda.</p>
+        </div>
+        <div class="customer-settings-status">
+            <span class="customer-settings-chip"><i class="bi bi-shield-check"></i>Akun Terverifikasi</span>
+        </div>
+    </header>
+
+    @if (session('success_profile'))
+        <div class="alert alert-success">{{ session('success_profile') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <section class="customer-settings-grid">
+        <article class="customer-settings-card">
+            <div class="customer-settings-head">
                 <div>
-                    <div class="admin-brand-title">JatimPrivateStay</div>
-                    <div class="admin-brand-sub">Customer Panel</div>
+                    <h2>Profile Information</h2>
+                    <p>Perbarui data utama yang tampil pada akun Anda.</p>
                 </div>
-            </div>
-            <div class="admin-profile">
-                <div class="admin-profile-avatar">{{ strtoupper(substr(Auth::user()->name ?? 'User', 0, 1)) }}</div>
-                <div>
-                    <p class="admin-profile-name">{{ Auth::user()->name ?? 'Customer' }}</p>
-                    <span class="admin-profile-role">{{ Auth::user()->role ?? 'customer' }}</span>
-                </div>
+                <span class="customer-settings-pill"><i class="bi bi-person-check"></i>Profil</span>
             </div>
 
-            <nav class="admin-menu">
-                <a href="{{ route('customer.dashboard') }}" class="admin-menu-item {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}"><i class="bi bi-house-door"></i>Dashboard</a>
-                <a href="{{ route('customer.search') }}" class="admin-menu-item {{ request()->routeIs('customer.search') ? 'active' : '' }}"><i class="bi bi-buildings"></i>Cari Properti</a>
-                <a href="{{ route('customer.booking.history') }}" class="admin-menu-item {{ request()->routeIs('customer.booking.history') ? 'active' : '' }}"><i class="bi bi-journal-text"></i>Booking Saya</a>
-                <a href="{{ route('customer.settings') }}" class="admin-menu-item {{ request()->routeIs('customer.settings') ? 'active' : '' }}"><i class="bi bi-gear"></i>Pengaturan</a>
-            </nav>
-
-            <form method="POST" action="{{ route('logout') }}" class="admin-logout-wrap">
+            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" id="customerProfileForm">
                 @csrf
-                <button type="submit" class="admin-logout-btn"><i class="bi bi-box-arrow-left"></i>Logout</button>
+                <div class="customer-settings-profile">
+                    @php
+                        $profilePhoto = Auth::user()->profile_photo;
+                        $profilePhotoUrl = $profilePhoto ? storage_asset($profilePhoto) : '';
+                    @endphp
+                    <div class="customer-settings-avatar {{ $profilePhoto ? 'has-image' : '' }}" id="customerAvatar" role="button" tabindex="0" aria-label="Pilih foto profil">
+                        <span>{{ strtoupper(substr(Auth::user()->name ?? 'User', 0, 1)) }}</span>
+                        <img id="customerAvatarImg" alt="Foto profil" src="{{ $profilePhotoUrl }}" class="{{ $profilePhoto ? 'is-visible' : '' }}">
+                    </div>
+                    <div>
+                        <div class="customer-settings-label">Photo Profile</div>
+                        <input type="file" id="customerPhotoInput" name="photo" accept="image/*" class="visually-hidden">
+                        <label for="customerPhotoInput" class="customer-settings-upload-btn" id="customerUploadBtn" role="button" tabindex="0">Upload</label>
+                        <p class="customer-settings-help">Format .jpg atau .png, maksimal 2MB.</p>
+                    </div>
+                </div>
+
+                <div class="customer-settings-form">
+                    <div class="customer-settings-fields">
+                        <div class="customer-settings-field">
+                            <label for="customerName">Nama Lengkap</label>
+                            <input id="customerName" type="text" name="name" value="{{ old('name', Auth::user()->name) }}" required>
+                        </div>
+                        <div class="customer-settings-field">
+                            <label for="customerEmail">Email</label>
+                            <input id="customerEmail" type="email" name="email" value="{{ old('email', Auth::user()->email) }}" required>
+                        </div>
+                        <div class="customer-settings-field">
+                            <label for="customerPhone">Nomor HP</label>
+                            <input id="customerPhone" type="text" name="phone" value="{{ old('phone', Auth::user()->phone) }}" placeholder="08xxxx">
+                        </div>
+                    </div>
+                    <button type="submit" class="customer-settings-submit">Simpan Profil</button>
+                </div>
             </form>
-        </aside>
+        </article>
 
-        <main class="admin-content">
-            <header class="customer-settings-hero">
+        <article class="customer-settings-card">
+            <div class="customer-settings-head">
                 <div>
-                    <p class="customer-settings-kicker">Customer / Pengaturan</p>
-                    <h1>Pengaturan</h1>
-                    <p class="customer-settings-subtitle">Kelola profil, keamanan akun, notifikasi, dan metode pembayaran Anda.</p>
+                    <h2>Ubah Password</h2>
+                    <p>Pastikan gunakan kata sandi yang kuat.</p>
                 </div>
-                <div class="customer-settings-status">
-                    <span class="customer-settings-chip"><i class="bi bi-shield-check"></i>Akun Terverifikasi</span>
-                    <span class="customer-settings-note">Data Anda terlindungi dengan standar keamanan tinggi.</span>
+                <span class="customer-settings-pill"><i class="bi bi-lock"></i>Keamanan</span>
+            </div>
+            @if (session('success_password'))
+                <div class="alert alert-success">{{ session('success_password') }}</div>
+            @endif
+            <form method="POST" action="{{ route('profile.password') }}" class="customer-settings-form">
+                @csrf
+                <div class="customer-settings-fields">
+                    <div class="customer-settings-field">
+                        <label for="currentPassword">Password Saat Ini</label>
+                        <input id="currentPassword" type="password" name="current_password" required>
+                    </div>
+                    <div class="customer-settings-field">
+                        <label for="newPassword">Password Baru</label>
+                        <input id="newPassword" type="password" name="password" required>
+                    </div>
+                    <div class="customer-settings-field">
+                        <label for="newPasswordConfirm">Konfirmasi Password Baru</label>
+                        <input id="newPasswordConfirm" type="password" name="password_confirmation" required>
+                    </div>
                 </div>
-            </header>
+                <button type="submit" class="customer-settings-submit">Simpan Password</button>
+            </form>
+        </article>
+    </section>
+@endsection
 
-            <section class="customer-settings-grid">
-                <article class="customer-settings-card">
-                    <div class="customer-settings-head">
-                        <div>
-                            <h2>Profile Information</h2>
-                            <p>Perbarui data utama yang tampil pada akun Anda.</p>
-                        </div>
-                        <span class="customer-settings-pill"><i class="bi bi-person-check"></i>Profil</span>
-                    </div>
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const customerUploadBtn = document.getElementById('customerUploadBtn');
+            const customerFileInput = document.getElementById('customerPhotoInput');
+            const customerAvatar = document.getElementById('customerAvatar');
+            const customerAvatarImg = document.getElementById('customerAvatarImg');
 
-                    <div class="customer-settings-profile">
-                        <div class="customer-settings-avatar"><i class="bi bi-person"></i></div>
-                        <div>
-                            <div class="customer-settings-label">Photo Profile</div>
-                            <button type="button" class="customer-settings-upload-btn">Upload</button>
-                            <p class="customer-settings-help">Format .jpg atau .png, maksimal 2MB.</p>
-                        </div>
-                    </div>
+            if (!customerUploadBtn || !customerFileInput || !customerAvatar || !customerAvatarImg) {
+                return;
+            }
 
-                    <form class="customer-settings-form">
-                        <div class="customer-settings-field">
-                            <label for="customer-full-name">Full Name</label>
-                            <input id="customer-full-name" type="text" value="">
-                        </div>
-                        <div class="customer-settings-field">
-                            <label for="customer-phone">Phone</label>
-                            <input id="customer-phone" type="tel" value="">
-                        </div>
-                        <div class="customer-settings-field full">
-                            <label for="customer-email">Email</label>
-                            <input id="customer-email" type="email" value="">
-                        </div>
-                        <div class="customer-settings-field full customer-settings-actions">
-                            <button type="button" class="customer-settings-primary">Save Changes</button>
-                        </div>
-                    </form>
-                </article>
+            const openCustomerPicker = () => {
+                if (typeof customerFileInput.showPicker === 'function') {
+                    customerFileInput.showPicker();
+                } else {
+                    customerFileInput.click();
+                }
+            };
 
-                <article class="customer-settings-card">
-                    <div class="customer-settings-head">
-                        <div>
-                            <h2>Change Password</h2>
-                            <p>Perbarui password secara berkala untuk menjaga keamanan akun.</p>
-                        </div>
-                        <span class="customer-settings-pill"><i class="bi bi-lock"></i>Keamanan</span>
-                    </div>
+            customerUploadBtn.addEventListener('click', openCustomerPicker);
+            customerAvatar.addEventListener('click', openCustomerPicker);
+            customerAvatar.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openCustomerPicker();
+                }
+            });
 
-                    <form class="customer-settings-form">
-                        <div class="customer-settings-field full">
-                            <label for="current-password">Current Password</label>
-                            <input id="current-password" type="password" placeholder="********">
-                        </div>
-                        <div class="customer-settings-field">
-                            <label for="new-password">New Password</label>
-                            <input id="new-password" type="password" placeholder="********">
-                        </div>
-                        <div class="customer-settings-field">
-                            <label for="confirm-password">Confirm Password</label>
-                            <input id="confirm-password" type="password" placeholder="********">
-                        </div>
-                        <div class="customer-settings-field full customer-settings-actions">
-                            <button type="button" class="customer-settings-primary">Update Password</button>
-                        </div>
-                    </form>
-                </article>
+            customerFileInput.addEventListener('change', (event) => {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
 
-                <article class="customer-settings-card">
-                    <div class="customer-settings-head">
-                        <div>
-                            <h2>Notifications</h2>
-                            <p>Pilih informasi yang ingin Anda terima melalui email atau WhatsApp.</p>
-                        </div>
-                        <span class="customer-settings-pill"><i class="bi bi-bell"></i>Notifikasi</span>
-                    </div>
+                if (customerAvatar.dataset.objectUrl) {
+                    URL.revokeObjectURL(customerAvatar.dataset.objectUrl);
+                }
 
-                    <form class="customer-settings-checklist">
-                        <label class="customer-settings-check">
-                            <input type="checkbox">
-                            <span>Booking confirmation</span>
-                        </label>
-                        <label class="customer-settings-check">
-                            <input type="checkbox">
-                            <span>Payment updates</span>
-                        </label>
-                        <label class="customer-settings-check">
-                            <input type="checkbox">
-                            <span>Promo notification</span>
-                        </label>
-                        <div class="customer-settings-actions">
-                            <button type="button" class="customer-settings-primary">Save Preferences</button>
-                        </div>
-                    </form>
-                </article>
+                const objectUrl = URL.createObjectURL(file);
+                customerAvatar.dataset.objectUrl = objectUrl;
+                customerAvatarImg.src = objectUrl;
+                customerAvatarImg.classList.add('is-visible');
+                customerAvatar.classList.add('has-image');
 
-                <article class="customer-settings-card">
-                    <div class="customer-settings-head">
-                        <div>
-                            <h2>Payment Method</h2>
-                            <p>Kelola metode pembayaran tersimpan untuk transaksi yang lebih cepat.</p>
-                        </div>
-                        <span class="customer-settings-pill"><i class="bi bi-wallet2"></i>Pembayaran</span>
-                    </div>
-
-                    <div class="customer-settings-payment">
-                        <div class="customer-settings-label">Saved Payment:</div>
-                        <ul class="customer-settings-payment-list">
-                            <li>Belum ada metode pembayaran tersimpan.</li>
-                        </ul>
-                        <button type="button" class="customer-settings-outline"><i class="bi bi-plus-circle"></i>Add Payment Method</button>
-                    </div>
-                </article>
-            </section>
-        </main>
-    </div>
-</body>
-</html>
-
-
-
-
+                const form = document.getElementById('customerProfileForm');
+                if (form) {
+                    form.dataset.hasPhoto = '1';
+                }
+            });
+        });
+    </script>
+@endpush
